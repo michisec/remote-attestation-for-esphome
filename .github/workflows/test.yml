@@ -73,6 +73,16 @@ jobs:
             device: attestation-demo
           - chip: esp32h2
             device: attestation-demo-h2
+    env:
+      # The same for every chip, so that all of them can share one cache of ESP-IDF.
+      ESPHOME_IDF_DEFAULT_TARGETS: esp32c5;esp32c6;esp32h2
+      # ESPHome uses ccache on its own if it is installed.
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 300M
+      # Every build writes picolibc.specs again. Compare its content, not its time.
+      CCACHE_COMPILERCHECK: content
+      # Otherwise OpenThread never hits the cache. The firmware of CI is never shipped.
+      CCACHE_IGNOREOPTIONS: -DOPENTHREAD_BUILD_DATETIME=*
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -103,11 +113,34 @@ jobs:
           pip install -r requirements-dev.txt
           sudo gem install --no-document cddl:0.12.14
 
+      - name: Install ccache
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ccache
+
+      - name: Read the versions for the caches
+        id: versions
+        run: |
+          esphome=$(sed -n 's/^esphome==//p' requirements-dev.txt)
+          idf=$(sed -n 's/^    version: //p' examples/${{ matrix.chip }}.yaml)
+          test -n "$esphome" && test -n "$idf"
+          python=$(python -c 'import platform; print(platform.python_version())')
+          echo "key=$esphome-$idf-py$python" >> "$GITHUB_OUTPUT"
+
       - name: Cache ESP-IDF
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/esphome/idf
-          key: esp-idf-${{ matrix.chip }}-${{ hashFiles('remote-attestation-for-esphome/requirements-dev.txt', format('remote-attestation-for-esphome/examples/{0}.yaml', matrix.chip)) }}
+          key: esp-idf-${{ steps.versions.outputs.key }}
+
+      # One cache per chip and version, so that the caches stay far below the limit of 10 GB.
+      # Most of the build is ESPHome and ESP-IDF, so it stays useful when the component changes.
+      - name: Restore the compiled files
+        id: ccache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.chip }}-${{ steps.versions.outputs.key }}
 
       # Made-up values, the firmware never runs on a device.
       - name: Create the secrets for the examples
@@ -124,6 +157,15 @@ jobs:
           esphome compile examples/${{ matrix.chip }}.yaml
           # Without this file the tests would be skipped instead of failing.
           test -f examples/.esphome/build/${{ matrix.device }}/build/firmware.ota.bin
+          ccache --show-stats
+
+      # Pull requests only read this cache.
+      - name: Save the compiled files
+        if: github.ref == 'refs/heads/main' && steps.ccache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ccache-${{ matrix.chip }}-${{ steps.versions.outputs.key }}
 
       - name: Test the firmware
         run: pytest -rs tests/test_build.py tests/test_runtime.py tests/test_tee.py
