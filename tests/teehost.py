@@ -52,7 +52,7 @@ class TeeDevice:
 
     def __init__(self, tool, folder, app=None, tee=None):
         self.device_id = f"tee-{os.urandom(4).hex()}"
-        self.tool, self.folder, self.fuses = tool, folder, {}
+        self.tool, self.folder, self.fuses, self.mac = tool, folder, {}, os.urandom(6)
         self.app, self.tee = folder / "app.bin", folder / "tee.bin"
         self.app.write_bytes(app or image(300_001, 1) + b"\xff" * 5000)  # with a trailer behind the image
         self.tee.write_bytes(tee or image(100_000, 2))
@@ -61,7 +61,8 @@ class TeeDevice:
         fuses = [f"fuse={FUSES[k]}:{v}" for k, v in self.fuses.items()]
         sizes = [str(bundle_tee.image_end(p.read_bytes())) for p in (self.app, self.tee)]
         p = subprocess.run(
-            [self.tool, self.folder / "state", self.app, sizes[0], self.tee, sizes[1], *fuses, *commands],
+            [self.tool, self.folder / "state", self.app, sizes[0], self.tee, sizes[1], *fuses,
+             f"mac={self.mac.hex()}", *commands],
             capture_output=True, text=True,
         )  # fmt: skip
         assert p.returncode == 0, p.stderr

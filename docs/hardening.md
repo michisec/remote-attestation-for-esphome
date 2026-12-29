@@ -22,7 +22,7 @@ This command only reads. Keep the output. The C6 has 6 key blocks (KEY0 to KEY5)
 
 The firmware must match each stage, otherwise the device will no longer start. **The build does not support these stages yet.** The component is fixed to development mode, and signing the appended TEE is untested. Only carry out the steps once support is available.
 
-1. **HMAC key for Secure Storage.** Generate 32 random bytes and burn them into a free block with the purpose `HMAC_UP`. Then build `SECURE_TEE_SEC_STG_MODE_RELEASE` with this block number. The existing storage becomes unreadable, the device gets a new key and a new UEID and must be registered again.
+1. **HMAC key for Secure Storage.** Generate 32 random bytes and burn them into a free block with the purpose `HMAC_UP`. Then build `SECURE_TEE_SEC_STG_MODE_RELEASE` with this block number. The existing storage becomes unreadable, the device gets a new key and must be registered again.
 
    ```bash
    openssl rand -out hmac_key.bin 32

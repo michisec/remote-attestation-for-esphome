@@ -11,7 +11,7 @@
 | Booting with TEE, key, measurement and signature in the TEE, check by the verifier | **tested on hardware** (ESP32-C6 v0.2, 4 MB), result `warning` as expected |
 | Updates of app and TEE over Wi-Fi | **tested on hardware** |
 | Runtime checks (`iram`, `mmu`, `tasks`, `vtables`), TEE timer | **tested on hardware**: an unmodified device passes, a request takes 0.24 s |
-| Boot seed created at boot | tested on the PC, **not on hardware yet** |
+| UEID from the MAC address, boot seed created at boot | tested on the PC with simulated eFuses, **not on hardware yet** |
 | Smaller memory layout (45 instead of 64 KB RAM, 384 instead of 512 KB flash) | **tested on hardware** |
 | Detection of attacks | tested on the PC with simulated memory, not on hardware yet |
 | Timing, Home Assistant with a real device | not tested on hardware yet |

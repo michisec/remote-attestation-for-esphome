@@ -178,7 +178,6 @@ Protecting the signing key from the REE:
 - **Gap:** The reservation of the key name only applies to the IDF's own attestation service, which we do not use. The REE could create a key `att_key0` itself beforehand and use it as a signing oracle. Our service therefore checks the TEE-only flag before every signature. It rejects foreign keys.
 - The TEE's random number generator is initialized at boot, i.e. before Wi-Fi is running. According to the IDF documentation, the hardware RNG only counts as pseudo-random without an active entropy source. Whether this applies here must be clarified before we create keys.
 - Without `CONFIG_SECURE_TEE_EXT_FLASH_MEMPROT_SPI1` the REE can directly erase or overwrite `secure_storage` and `tee_0`. We turn the option on. According to the documentation this makes reads about 37% and writes about 11% slower.
-- The API only knows keys. We store the UEID through the TEE's NVS API in a separate namespace of the same encrypted partition.
 
 **eFuses and REE:** According to the documentation the eFuse controller is protected. In the code no eFuse register is locked in development mode, and in release mode only the one key block. So compromised REE code could burn eFuses. Not verified on hardware, and we will not test it either.
 
@@ -209,7 +208,7 @@ Checked against the IANA registry "CWT Claims" and the RFC texts. All claim numb
 | `bootseed` (268) | Registered and suitable for marking the start of the hash chain. The RFC wants it created at boot. The entropy is still weak then, see section 13, but the value only has to differ between boots. |
 | Measured component | RFC 10013, July 2026. Only name and hash are required. It replaces CoSWID, which according to the RFC is not suitable for measurements that cannot be anchored to a file system. A profile must say whether it uses `authorities` and `flags`, ours does not. |
 | `oemboot` | According to the RFC, `true` means: end users cannot replace the software. Only report it with Secure Boot active. |
-| UEID | Must be permanent. In development mode, a complete flash erase creates a new one. The device must then be registered again. |
+| UEID | Must be permanent. In the first alpha versions it was a random number in Secure Storage, which a complete flash erase replaced. Now it is the MAC address from the factory (type EUI). All three chips have it in eFuse block 1. We read the field directly, because `esp_efuse_mac_get_default()` returns 8 bytes on chips with IEEE 802.15.4. |
 
 `dbgstat` on the C6 (proposal, the weaker value if in doubt):
 
@@ -225,8 +224,8 @@ We do not report 2 and 3 on their own. For 2 the TEE would have to know that deb
 
 - HA accepts events with the prefix `esphome.` without additional permission. It adds the `device_id`, which we use to match token and device (`homeassistant/components/esphome/manager.py`, 2026.12.3).
 - In ESPHome this needs the options `custom_services` and `homeassistant_services` of the `api` component. Our component should enable them itself.
-- An ES256 token has about 530 bytes, about 710 characters as Base64 (estimate with example values). The API limit is 32 KB.
-- The event goes to every connected API client. The token is signed but not secret, and it contains the UEID.
+- An ES256 token has about 500 bytes, about 670 characters as Base64 (estimate with example values). The API limit is 32 KB.
+- The event goes to every connected API client. The token is signed but not secret, and it contains the UEID, which is the MAC address.
 
 ## 12. Open items
 

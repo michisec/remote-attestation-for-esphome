@@ -1,9 +1,9 @@
 // The real TEE code as a PC program.
 //   att_host <state> <app.bin> <app length> <tee.bin> <tee length> <command>...
-// Commands, in order: fuse=<no>:<bits>  identity  token:<nonce>  finding
+// Commands, in order: fuse=<no>:<bits>  mac=<hex>  identity  token:<nonce>  finding
 //   sram=<file>  poke=<address>:<value>  mmu=<entry>:<value>  pmp=<no>:<value>  vector=<address>  interrupts=<address>  lpx
 //   boot (the REE runs from here on)  run=<ms> (timer only)  app=<file> (change the flash)
-// The state (key, UEID) is kept in a file. Every call is a new boot.
+// The state (key) is kept in a file. Every call is a new boot.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -101,6 +101,11 @@ int main(int argc, char **argv) {
     (void) at, (void) value, (void) now;
     if (sscanf(argv[a], "fuse=%d:%d", &fuse, &bits) == 2) {
       fuses[fuse] = (size_t) bits;
+      continue;
+    }
+    if (strncmp(argv[a], "mac=", 4) == 0) {
+      if (strlen(argv[a]) != 16) return 2;
+      for (int i = 0; i < 6; i++) sscanf(argv[a] + 4 + 2 * i, "%2hhx", &factory_mac[i]);
       continue;
     }
     const bool identity = strcmp(argv[a], "identity") == 0;

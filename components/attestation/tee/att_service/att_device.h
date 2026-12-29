@@ -4,11 +4,11 @@
 // Creates the boot seed. Called once at boot, before the REE runs.
 void att_device_boot(void);
 
-// Makes sure that key, UEID and signature nonces come from good randomness.
+// Makes sure that key and signature nonces come from good randomness.
 // Must be repeated until *done is set.
 esp_err_t att_seed_step(bool *done);
 
-// Copies the boot seed, creates UEID and signing key if they are missing, and loads the UEID.
+// Reads the UEID, copies the boot seed and creates the signing key if it is missing.
 esp_err_t att_provision(uint8_t ueid[ATT_UEID_SIZE], uint8_t bootseed[ATT_BOOTSEED_SIZE]);
 
 // Reads the hardening state from the eFuses. An eFuse is never written.

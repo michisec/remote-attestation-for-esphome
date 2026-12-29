@@ -1,6 +1,6 @@
 // Secure services for attestation. Sequence as seen by the REE:
 //   att_start(nonce) -> att_step() until ATT_STEP_DONE -> att_finish(token)
-// Without a nonce the same sequence only creates key and UEID, after that att_get_identity() works.
+// Without a nonce the same sequence only creates the key and reads the UEID, after that att_get_identity() works.
 //
 // All pointers and lengths come from the REE and are checked. Inputs are copied into the TEE first,
 // because the REE can change its memory during a call.

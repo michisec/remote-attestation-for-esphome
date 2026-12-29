@@ -7,7 +7,7 @@ idf_component_register(SRCS "att_service.c" "att_boot.c" "att_device.c" "att_tok
                             "image_hash.c" "log_shim.c" "att_runtime.c" "att_sha256.c"
                             ${ATT_MODULE_SRCS}
                        PRIV_INCLUDE_DIRS "../.." "${ATT_CONFIG_DIR}"
-                       PRIV_REQUIRES main esp_app_format bootloader_support efuse mbedtls nvs_flash
+                       PRIV_REQUIRES main esp_app_format bootloader_support efuse mbedtls
                                      tee_flash_mgr tee_sec_storage)
 idf_component_get_property(mbedtls_dir mbedtls COMPONENT_DIR)
 set_source_files_properties(att_sha256.c PROPERTIES INCLUDE_DIRECTORIES

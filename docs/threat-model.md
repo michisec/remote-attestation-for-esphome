@@ -65,7 +65,7 @@ The signed token is the evidence, its format is an EAT (RFC 9711). The answer of
 | REE can burn eFuses | In the code, the eFuse controller is not locked for the REE. An attacker could permanently damage the device. |
 | Entropy without radio | Before key generation the TEE fetches new entropy. It is only good while the radio is active. This is not the case for Ethernet devices. |
 | Denial of service | The REE can ignore requests or keep the TEE busy. The result is then not trusted. |
-| The token is not secret | It contains the UEID and goes to every connected API client. |
+| The token is not secret | It contains the UEID, which is the MAC address of the device, and goes to every connected API client. |
 | The result is not signed | The verifier speaks HTTP. Whoever can read and modify traffic on the network can give Home Assistant a false result. RFC 9334, section 12.2 expects integrity protection for attestation results as well. Until then a TLS proxy in front of the verifier has to provide it. |
 | Results are readable | `GET /devices` and the dashboard require no login for viewing. Anyone on the network sees device names, results and firmware hashes. |
 | Admin token in the browser | The dashboard sends it unencrypted over HTTP with every change, and the API key as well when enrolling. Whoever reads along can then register devices and firmware. |

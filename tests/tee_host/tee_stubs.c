@@ -135,27 +135,12 @@ esp_err_t esp_tee_sec_storage_ecdsa_sign(const esp_tee_sec_storage_key_cfg_t *cf
   return ESP_OK;
 }
 
-esp_err_t nvs_open_from_partition(const char *part, const char *ns, int mode, nvs_handle_t *out) {
-  (void) mode;
-  *out = 1;
-  // The namespace of the keys is off limits.
-  return strcmp(part, "secure_storage") == 0 && strcmp(ns, "tee_sec_stg_ns") != 0 && strlen(ns) <= 15 ? ESP_OK : ESP_FAIL;
-}
-esp_err_t nvs_get_blob(nvs_handle_t h, const char *key, void *out, size_t *len) {
-  (void) h, (void) key;
-  if (!host.has_ueid) return ESP_ERR_NVS_NOT_FOUND;
-  memcpy(out, host.ueid, *len = 33);
+uint8_t factory_mac[6] = {0x02, 0x00, 0x5E, 0x10, 0x20, 0x30};
+esp_err_t esp_efuse_read_field_blob(fuse_t f, void *out, size_t bits) {
+  if (f != ESP_EFUSE_MAC || bits != 8 * sizeof(factory_mac)) return ESP_ERR_INVALID_ARG;
+  memcpy(out, factory_mac, sizeof(factory_mac));
   return ESP_OK;
 }
-esp_err_t nvs_set_blob(nvs_handle_t h, const char *key, const void *data, size_t len) {
-  (void) h, (void) key;
-  if (len != 33) return ESP_FAIL;
-  memcpy(host.ueid, data, 33);
-  host.has_ueid = true;
-  return ESP_OK;
-}
-esp_err_t nvs_commit(nvs_handle_t h) { (void) h; return ESP_OK; }
-void nvs_close(nvs_handle_t h) { (void) h; }
 
 // Flash: app at 0x10000, TEE in slot tee_1 at 0x400000
 #define APP 0x10000u

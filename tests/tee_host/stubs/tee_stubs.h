@@ -7,7 +7,7 @@
 typedef int esp_err_t;
 enum {
   ESP_OK = 0, ESP_FAIL = -1, ESP_ERR_NO_MEM = 0x101, ESP_ERR_INVALID_ARG = 0x102, ESP_ERR_INVALID_STATE = 0x103,
-  ESP_ERR_INVALID_SIZE = 0x104, ESP_ERR_NOT_FOUND = 0x105, ESP_ERR_NOT_SUPPORTED = 0x106, ESP_ERR_INVALID_RESPONSE = 0x108, ESP_ERR_NVS_NOT_FOUND = 0x1102,
+  ESP_ERR_INVALID_SIZE = 0x104, ESP_ERR_NOT_FOUND = 0x105, ESP_ERR_NOT_SUPPORTED = 0x106, ESP_ERR_INVALID_RESPONSE = 0x108,
 };
 #define ESP_FAULT_ASSERT(c) do { if (!(c)) __builtin_trap(); } while (0)
 
@@ -18,7 +18,6 @@ static inline bool esp_tee_buf_in_ree(const void *p, size_t len) {
   if (len == 0 || len > SIZE_MAX - start) return false;
   return start >= low && start + len <= low + sizeof(ree_memory);
 }
-#define ESP_TEE_SEC_STG_PART_LABEL "secure_storage"
 
 // PSA
 typedef int32_t psa_status_t;
@@ -43,15 +42,6 @@ esp_err_t esp_tee_sec_storage_gen_key(const esp_tee_sec_storage_key_cfg_t *cfg);
 esp_err_t esp_tee_sec_storage_ecdsa_get_pubkey(const esp_tee_sec_storage_key_cfg_t *cfg, esp_tee_sec_storage_ecdsa_pubkey_t *out);
 esp_err_t esp_tee_sec_storage_ecdsa_sign(const esp_tee_sec_storage_key_cfg_t *cfg, const uint8_t *hash, size_t len,
                                          esp_tee_sec_storage_ecdsa_sign_t *out);
-
-// NVS
-typedef int nvs_handle_t;
-enum { NVS_READWRITE };
-esp_err_t nvs_open_from_partition(const char *part, const char *ns, int mode, nvs_handle_t *out);
-esp_err_t nvs_get_blob(nvs_handle_t h, const char *key, void *out, size_t *len);
-esp_err_t nvs_set_blob(nvs_handle_t h, const char *key, const void *data, size_t len);
-esp_err_t nvs_commit(nvs_handle_t h);
-void nvs_close(nvs_handle_t h);
 
 // Flash
 #define ESP_PARTITION_MAGIC 0x50AA
@@ -85,6 +75,9 @@ extern size_t fuses[FUSE_COUNT];  // number of set bits
 #define ESP_EFUSE_SECURE_BOOT_EN FUSE_SECURE_BOOT_EN
 static inline bool esp_efuse_read_field_bit(fuse_t f) { return fuses[f] != 0; }
 static inline esp_err_t esp_efuse_read_field_cnt(fuse_t f, size_t *n) { *n = fuses[f]; return ESP_OK; }
+extern uint8_t factory_mac[6];
+#define ESP_EFUSE_MAC FUSE_COUNT
+esp_err_t esp_efuse_read_field_blob(fuse_t f, void *out, size_t bits);
 extern bool debugger_attached;
 static inline bool esp_cpu_dbgr_is_attached(void) { return debugger_attached; }
 

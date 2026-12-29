@@ -10,7 +10,7 @@
 #include "psa/crypto.h"
 
 #define ATT_HASH_SIZE 32
-#define ATT_UEID_SIZE 33
+#define ATT_UEID_SIZE 7  // type and MAC address
 #define ATT_OEMID_SIZE 16
 #define ATT_BOOTSEED_SIZE 16
 #define ATT_SIGNATURE_SIZE 64  // ES256
