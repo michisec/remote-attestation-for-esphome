@@ -206,7 +206,7 @@ Checked against the IANA registry "CWT Claims" and the RFC texts. All claim numb
 |---|---|
 | ES256 | RFC 9864 classifies ES256 (-7) as "Deprecated", its successor is ESP256 (-9). But the constrained profile in RFC 9711 requires ES256/384/512. We stay with ES256 and fix the curve P-256 in the profile. This is a choice: our profile has its own identifier, so it could also use ESP256, which RFC 9864 recommends for new deployments. |
 | PS256 | -37, key at least 2,048 bits, salt 32 bytes (RFC 8230) |
-| `bootseed` (268) | Registered and suitable for marking the start of the hash chain. Proposal: include it. |
+| `bootseed` (268) | Registered and suitable for marking the start of the hash chain. The RFC wants it created at boot. The entropy is still weak then, see section 13, but the value only has to differ between boots. |
 | Measured component | RFC 10013, July 2026. Only name and hash are required. It replaces CoSWID, which according to the RFC is not suitable for measurements that cannot be anchored to a file system. A profile must say whether it uses `authorities` and `flags`, ours does not. |
 | `oemboot` | According to the RFC, `true` means: end users cannot replace the software. Only report it with Secure Boot active. |
 | UEID | Must be permanent. In development mode, a complete flash erase creates a new one. The device must then be registered again. |

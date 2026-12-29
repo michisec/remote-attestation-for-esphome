@@ -85,6 +85,11 @@ def test_identity_is_permanent(device):
     ec.EllipticCurvePublicNumbers(int.from_bytes(key[-2]), int.from_bytes(key[-3]), ec.SECP256R1()).public_key()
 
 
+def test_bootseed_stays_the_same_until_a_restart(device):
+    first, second = (claims(t)[268] for t in device.run(*[f"token:{bytes(32).hex()}"] * 2))
+    assert first == second != claims(device.attest(bytes(32)))[268]
+
+
 @pytest.mark.parametrize(
     "fuses, expected",
     [

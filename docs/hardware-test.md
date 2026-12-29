@@ -40,6 +40,10 @@ Connect the board through the USB port of the chip ("USB" on the DevKit, not "UA
 
 4. For permanent use, [enroll](../README.md#4-add-the-device) the device.
 
+   Then check the boot seed in the database of the verifier, in the table `states`. **Not tested on any chip yet**, on the PC the random numbers are simulated:
+
+   - `bootseed` is the same for two checks in a row, and a different one after every restart. Disconnect the power completely at least ten times, because the random numbers are weak at boot.
+
 5. Update over Wi-Fi without a change. Expected in the USB log: `TEE is already up to date`.
 
    ```bash

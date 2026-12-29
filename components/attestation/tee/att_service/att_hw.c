@@ -136,14 +136,7 @@ void att_hw_resume_ree(uint32_t state) { RV_SET_CSR(mstatus, state); }
 
 // --- TEE startup ---
 
-// Everything is initialized and the app is mapped, but the REE is not running yet.
-esp_err_t __real_esp_tee_flash_set_running_ree_partition(uint32_t paddr);
-
-esp_err_t __wrap_esp_tee_flash_set_running_ree_partition(uint32_t paddr) {
-  const esp_err_t err = __real_esp_tee_flash_set_running_ree_partition(paddr);
-  if (err != ESP_OK) {
-    return err;
-  }
+void att_hw_boot(void) {
   att_check_mmu_snapshot();
   const uint32_t size = ATT_POLICY_FLASH_OFFSET + ATT_POLICY_MAX_SIZE;
   const uint8_t *app = esp_tee_flash_mmap(esp_tee_flash_get_running_ree_partition()->pos.offset, size);
@@ -155,7 +148,6 @@ esp_err_t __wrap_esp_tee_flash_set_running_ree_partition(uint32_t paddr) {
   if (psa_generate_random(secret, sizeof(secret)) == PSA_SUCCESS) {
     att_runtime_seed(secret);
   }
-  return ESP_OK;
 }
 
 // ESP-IDF lets the REE execute code from LP RAM, which the REE itself can write. We set the entry

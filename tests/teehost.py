@@ -19,8 +19,8 @@ FUSES = {
 
 
 def build(out, main, *flags):
-    # These three depend on the hardware or on mbedTLS and are simulated in tee_stubs.c.
-    sources = [p for p in TEE.glob("*.c") if p.name not in ("log_shim.c", "att_hw.c", "att_sha256.c")]
+    # These depend on the hardware, on ESP-IDF or on mbedTLS and are simulated in tee_stubs.c.
+    sources = [p for p in TEE.glob("*.c") if p.name not in ("log_shim.c", "att_boot.c", "att_hw.c", "att_sha256.c")]
     subprocess.run(
         ["gcc", "-std=gnu17", "-g", "-Wall", "-Wextra", "-Werror", "-Wno-unused-value", "-fsanitize=address,undefined",
          "-fno-sanitize-recover", f"-I{HOST / 'stubs'}", f"-I{HOST}", f"-I{TEE}", f"-I{COMPONENT}",

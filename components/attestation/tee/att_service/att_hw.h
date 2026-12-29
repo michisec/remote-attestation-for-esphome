@@ -24,4 +24,5 @@ void att_hw_start_timer(void);  // does nothing if it is already running
 uint32_t att_hw_stop_ree(void);
 void att_hw_resume_ree(uint32_t state);
 
+void att_hw_boot(void);  // prepares the checks, before the REE runs
 void att_check_mmu_snapshot(void);  // at boot, before the REE runs

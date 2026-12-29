@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "att_device.h"
 #include "att_hw.h"
 #include "att_policy.h"
 #include "att_runtime.h"
@@ -38,6 +39,7 @@ int main(int argc, char **argv) {
   host.app = load(argv[2], argv[3]);
   host.tee = load(argv[4], argv[5]);
 
+  att_device_boot();
   uint8_t *nonce = ree_memory, *out = ree_memory + 64;
   size_t *len = (size_t *) (ree_memory + 2048);
   uint64_t now = 0;
