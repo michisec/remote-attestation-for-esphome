@@ -1,5 +1,19 @@
 # Threat model
 
+## Roles
+
+The names follow the RATS architecture (RFC 9334):
+
+| Role | Here |
+|---|---|
+| Attester | the ESP32. The TEE is the attesting environment, the ESPHome app (REE) and the TEE image are the target environments. |
+| Verifier | `remote-attestation-verifier`. The rules in its package `policy` are the appraisal policy for evidence. |
+| Relying party | Home Assistant and the dashboard. They fetch the nonce from the verifier and pass the evidence on without reading it (background-check model). |
+| Reference value provider | whoever registers the firmware, with `attctl`, the dashboard or Home Assistant. If it is taken over from the running device, the values come from the device itself (trust on first use). |
+| Endorser | none. The verifier trusts the key that was registered for the device. |
+
+The signed token is the evidence, its format is an EAT (RFC 9711). The answer of the verifier is the attestation result. It is plain JSON and not signed, see [Known gaps](#known-gaps).
+
 ## Assumptions
 
 - The chip and the ROM bootloader are trusted and, **only with Secure Boot**, the bootloader and the TEE.
@@ -52,7 +66,7 @@
 | Entropy without radio | Before key generation the TEE fetches new entropy. It is only good while the radio is active. This is not the case for Ethernet devices. |
 | Denial of service | The REE can ignore requests or keep the TEE busy. The result is then not trusted. |
 | The token is not secret | It contains the UEID and goes to every connected API client. |
-| The result is not signed | The verifier speaks HTTP. Whoever can read and modify traffic on the network can give Home Assistant a false result. |
+| The result is not signed | The verifier speaks HTTP. Whoever can read and modify traffic on the network can give Home Assistant a false result. RFC 9334, section 12.2 expects integrity protection for attestation results as well. Until then a TLS proxy in front of the verifier has to provide it. |
 | Results are readable | `GET /devices` and the dashboard require no login for viewing. Anyone on the network sees device names, results and firmware hashes. |
 | Admin token in the browser | The dashboard sends it unencrypted over HTTP with every change, and the API key as well when enrolling. Whoever reads along can then register devices and firmware. |
 | Admin token from attctl | Only sent when registering devices and firmware, and never to the target of a redirect. With an `http://` address it is still unencrypted, `attctl setup` warns about that. It is stored in the configuration file, which only the user can read. `esphome` does not get it from the environment, but ESPHome runs code from the project and its packages as the same user, and that code can read the file. |

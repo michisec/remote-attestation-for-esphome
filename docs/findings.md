@@ -204,7 +204,7 @@ Checked against the IANA registry "CWT Claims" and the RFC texts. All claim numb
 
 | Item | Finding |
 |---|---|
-| ES256 | RFC 9864 classifies ES256 (-7) as "Deprecated", its successor is ESP256 (-9). But the constrained profile in RFC 9711 requires ES256/384/512. We stay with ES256 and fix the curve P-256 in the profile. |
+| ES256 | RFC 9864 classifies ES256 (-7) as "Deprecated", its successor is ESP256 (-9). But the constrained profile in RFC 9711 requires ES256/384/512. We stay with ES256 and fix the curve P-256 in the profile. This is a choice: our profile has its own identifier, so it could also use ESP256, which RFC 9864 recommends for new deployments. |
 | PS256 | -37, key at least 2,048 bits, salt 32 bytes (RFC 8230) |
 | `bootseed` (268) | Registered and suitable for marking the start of the hash chain. Proposal: include it. |
 | Measured component | RFC 10013, July 2026. Only name and hash are required. It replaces CoSWID, which according to the RFC is not suitable for measurements that cannot be anchored to a file system. A profile must say whether it uses `authorities` and `flags`, ours does not. |
@@ -219,7 +219,7 @@ Checked against the IANA registry "CWT Claims" and the RFC texts. All claim numb
 | 1 | JTAG only soft-disabled (`SOFT_DIS_JTAG`, can be re-enabled via HMAC) |
 | 0 | otherwise, or if a debugger is attached |
 
-We do not report 2 and 3 because we cannot prove them.
+We do not report 2 and 3 on their own. For 2 the TEE would have to know that debugging was never enabled since boot, and the eFuses have no state that only the manufacturer can undo (3). With 4 both are included, because the fuses are permanent.
 
 ## 11. Home Assistant
 

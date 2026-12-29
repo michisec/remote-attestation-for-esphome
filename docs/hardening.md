@@ -32,7 +32,7 @@ The firmware must match each stage, otherwise the device will no longer start. *
    espefuse --port PORT burn-key BLOCK_KEY4 hmac_key.bin HMAC_UP
    ```
 
-2. **Secure Boot V2.** For this the TEE image must shrink to 128 KB, it is currently 143 KB, or the TEE partitions must become larger. The key hash ends up in up to three blocks. Bootloader, TEE and app must be signed with the same key. If you lose the signing key, no more updates are possible. Instructions: ESP-IDF, "Secure Boot V2".
+2. **Secure Boot V2.** Set your own `oem_id` first, for example from `openssl rand -hex 16`, and use it for all your devices. With Secure Boot the token says that the manufacturer named there authorized the firmware (RFC 9711, 4.2.8), and that is now you. For this the TEE image must shrink to 128 KB, it is currently 143 KB, or the TEE partitions must become larger. The key hash ends up in up to three blocks. Bootloader, TEE and app must be signed with the same key. If you lose the signing key, no more updates are possible. Instructions: ESP-IDF, "Secure Boot V2".
 
 3. **Flash encryption.** Protects the Wi-Fi password and the firmware from being read out. Instructions: ESP-IDF, "Flash Encryption".
 
