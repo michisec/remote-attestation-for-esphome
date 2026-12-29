@@ -40,6 +40,11 @@ Connect the board through the USB port of the chip ("USB" on the DevKit, not "UA
 
 4. For permanent use, [enroll](../README.md#4-add-the-device) the device.
 
+   Then check UEID and boot seed in the database of the verifier, in the tables `devices` and `states`. **Not tested on any chip yet**, on the PC both are simulated:
+
+   - `ueid` is `02` and the MAC address that `espefuse summary` shows as `MAC`. It is still the same after step 2 is repeated. The device has a new key then, so register it again with `attctl enroll examples/esp32c6.yaml --replace` before you continue.
+   - `bootseed` is the same for two checks in a row, and a different one after every restart. Disconnect the power completely at least ten times, because the random numbers are weak at boot.
+
 5. Update over Wi-Fi without a change. Expected in the USB log: `TEE is already up to date`.
 
    ```bash

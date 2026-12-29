@@ -1,14 +1,12 @@
 #include "att_device.h"
 
+#include <string.h>
+
 #include "esp_cpu.h"
 #include "esp_efuse.h"
 #include "esp_efuse_table.h"
 #include "esp_tee.h"
-#include "nvs.h"
 #include "sdkconfig.h"
-
-#define NVS_NAMESPACE "esphome_att"  // separate from the key storage, not reachable for the REE
-#define NVS_UEID "ueid"
 
 // The TEE's random number generator (CTR-DRBG) is initialized at boot. By then the bootloader has
 // already switched off the entropy source, and the radio is not running yet. According to the IDF docs
@@ -29,32 +27,26 @@ esp_err_t att_seed_step(bool *done) {
   return ESP_OK;
 }
 
-static esp_err_t load_ueid(uint8_t ueid[ATT_UEID_SIZE]) {
-  nvs_handle_t nvs;
-  esp_err_t err = nvs_open_from_partition(ESP_TEE_SEC_STG_PART_LABEL, NVS_NAMESPACE, NVS_READWRITE, &nvs);
-  if (err != ESP_OK) {
-    return err;
-  }
-  size_t len = ATT_UEID_SIZE;
-  err = nvs_get_blob(nvs, NVS_UEID, ueid, &len);
-  if (err == ESP_ERR_NVS_NOT_FOUND) {
-    ueid[0] = 0x01;  // type RAND
-    err = psa_generate_random(ueid + 1, ATT_UEID_SIZE - 1) == PSA_SUCCESS ? ESP_OK : ESP_FAIL;
-    if (err == ESP_OK) {
-      err = nvs_set_blob(nvs, NVS_UEID, ueid, ATT_UEID_SIZE);
-    }
-    if (err == ESP_OK) {
-      err = nvs_commit(nvs);
-    }
-  } else if (err == ESP_OK && len != ATT_UEID_SIZE) {
-    err = ESP_ERR_INVALID_SIZE;
-  }
-  nvs_close(nvs);
-  return err;
+static uint8_t s_bootseed[ATT_BOOTSEED_SIZE];
+static bool s_booted;
+
+// The entropy is weak at this point, see above. That is enough here: the boot seed only has to differ
+// from the other boots, it is public and no secret depends on it.
+void att_device_boot(void) { s_booted = psa_generate_random(s_bootseed, sizeof(s_bootseed)) == PSA_SUCCESS; }
+
+// Type EUI (RFC 9711, 4.2.1.1) with the MAC address from the factory. Read directly from the eFuse, because
+// the functions of ESP-IDF can return a changed address or one with 8 bytes.
+static esp_err_t read_ueid(uint8_t ueid[ATT_UEID_SIZE]) {
+  ueid[0] = 0x02;
+  return esp_efuse_read_field_blob(ESP_EFUSE_MAC, ueid + 1, (ATT_UEID_SIZE - 1) * 8);
 }
 
-esp_err_t att_provision(uint8_t ueid[ATT_UEID_SIZE]) {
-  esp_err_t err = load_ueid(ueid);
+esp_err_t att_provision(uint8_t ueid[ATT_UEID_SIZE], uint8_t bootseed[ATT_BOOTSEED_SIZE]) {
+  if (!s_booted) {
+    return ESP_ERR_INVALID_STATE;
+  }
+  memcpy(bootseed, s_bootseed, ATT_BOOTSEED_SIZE);
+  esp_err_t err = read_ueid(ueid);
   return err == ESP_OK ? att_signer.provision() : err;
 }
 

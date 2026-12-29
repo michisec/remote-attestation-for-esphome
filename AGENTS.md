@@ -33,7 +33,7 @@ Run `ruff check && ruff format --check && pytest`. `pytest` needs a checkout of 
 - **Never burn or enable eFuses.** `test_build.py` checks this.
 - **Fail closed.** Anything unknown, missing or broken must never count as trusted.
 - **Memory layout and partitions** (`TEE_*_SIZE`, `_add_tee_partitions()`) cannot be changed over the air. Installed devices would need USB.
-- **Token format:** defined in the verifier, a change needs a new profile there, see [its documentation](https://github.com/michisec/remote-attestation-verifier/blob/main/docs/eat-profile.md). `docs/token.cddl`, `tests/attsim.py` and `tests/goverifier.py` are copies from there, never change them only here.
+- **Token format:** defined in the verifier. From the first stable release on, a change needs a new profile there, see [its documentation](https://github.com/michisec/remote-attestation-verifier/blob/main/docs/eat-profile/README.md). `docs/token.cddl`, `tests/attsim.py` and `tests/goverifier.py` are copies from there, never change them only here.
 - **ABI between app and TEE:** raise `ATT_ABI_VERSION` in `att_abi.h` when it changes. Such an update is only possible via USB, too.
 - **Secrets:** never commit `secrets.yaml` or keys.
 - **Versions** of ESPHome and ESP-IDF are pinned on purpose. Updating them is a task of its own.

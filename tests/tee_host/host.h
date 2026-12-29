@@ -5,8 +5,8 @@
 typedef struct { uint8_t *data; uint32_t size, image_len; } image_t;
 typedef struct {
   // survives restarts
-  bool has_key, has_ueid;
-  uint8_t private_key[32], ueid[33];
+  bool has_key;
+  uint8_t private_key[32];
   uint32_t key_flags;
   // state of this run
   image_t app, tee;

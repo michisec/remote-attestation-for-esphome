@@ -4,6 +4,7 @@
 
 #include "att_abi.h"
 #include "att_cbor.h"
+#include "att_device.h"
 #include "host.h"
 
 #define CHECK(c) do { if (!(c)) { printf("ERROR line %d: %s\n", __LINE__, #c); return 1; } } while (0)
@@ -57,6 +58,15 @@ int main(void) {
   CHECK(_ss_att_step() == ESP_ERR_INVALID_STATE);
   host.random_fails = false;
 
+  // Without a boot seed there is no token, also if only the random numbers failed at boot
+  CHECK(_ss_att_start(ree, 32) == ESP_OK && run_steps() == ESP_ERR_INVALID_STATE);
+  host.random_fails = true;
+  att_device_boot();
+  host.random_fails = false;
+  CHECK(_ss_att_start(ree, 32) == ESP_OK && run_steps() == ESP_ERR_INVALID_STATE);
+  CHECK(_ss_att_get_identity(ree, 512, len) == ESP_ERR_INVALID_STATE && !host.has_key);
+  att_device_boot();
+
   // A planted key without the TEE-only flag is replaced, not used
   host.has_key = true;
   host.key_flags = 0;
@@ -78,7 +88,7 @@ int main(void) {
   CHECK(_ss_att_finish(end - 100, 101, len) == ESP_ERR_INVALID_ARG);
   CHECK(_ss_att_finish(ree, 0, len) == ESP_ERR_INVALID_ARG);
   CHECK(host.signatures == 0);
-  CHECK(_ss_att_finish(ree, 1280, len) == ESP_OK && *len > 500 && *len < 1280);
+  CHECK(_ss_att_finish(ree, 1280, len) == ESP_OK && *len > 450 && *len < 1280);
   const size_t token_len = *len;
   CHECK(_ss_att_finish(ree, 1280, len) == ESP_ERR_INVALID_STATE);  // only one token per measurement
   CHECK(host.signatures == 1);

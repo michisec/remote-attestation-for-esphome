@@ -81,8 +81,25 @@ def test_identity_is_permanent(device):
     first = device.run("identity")[0]
     assert device.run("identity")[0] == first
     uri, key, ueid, oemid = cbor2.loads(first)
-    assert (uri, key[1], key[-1], ueid[0], len(ueid), len(oemid)) == (sim.ES256.uri, 2, 1, 1, 33, 16)
+    assert (uri, key[1], key[-1], ueid, len(oemid)) == (sim.ES256.uri, 2, 1, b"\x02" + device.mac, 16)
     ec.EllipticCurvePublicNumbers(int.from_bytes(key[-2]), int.from_bytes(key[-3]), ec.SECP256R1()).public_key()
+
+
+def test_ueid_survives_a_flash_erase(verifier, device):
+    """RFC 9711, section 4.2.1.1: it must not change. The key does, so the device must be registered again."""
+    verifier.enroll(device)
+    _, key, ueid, _ = cbor2.loads(device.run("identity")[0])
+    (device.folder / "state").unlink()
+    _, new_key, new_ueid, _ = cbor2.loads(device.run("identity")[0])
+    assert (new_ueid, new_key != key) == (ueid, True)
+    assert verifier.verify(device, device.attest(verifier.nonce(device))) == ("untrusted", {"unknown_key"})
+    assert verifier.post("/devices", device.registration() | {"replace": True}, ADMIN)[0] == 201
+    assert verifier.verify(device, device.attest(verifier.nonce(device)))[0] == "warning"
+
+
+def test_bootseed_stays_the_same_until_a_restart(device):
+    first, second = (claims(t)[268] for t in device.run(*[f"token:{bytes(32).hex()}"] * 2))
+    assert first == second != claims(device.attest(bytes(32)))[268]
 
 
 @pytest.mark.parametrize(

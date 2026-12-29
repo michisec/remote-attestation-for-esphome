@@ -3,19 +3,20 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
     include("${ATT_CONFIG_DIR}/att_config.cmake")
 endif()
 
-idf_component_register(SRCS "att_service.c" "att_device.c" "att_token.c" "att_cbor.c" "image_hash.c" "log_shim.c"
-                            "att_runtime.c" "att_sha256.c"
+idf_component_register(SRCS "att_service.c" "att_boot.c" "att_device.c" "att_token.c" "att_cbor.c"
+                            "image_hash.c" "log_shim.c" "att_runtime.c" "att_sha256.c"
                             ${ATT_MODULE_SRCS}
                        PRIV_INCLUDE_DIRS "../.." "${ATT_CONFIG_DIR}"
-                       PRIV_REQUIRES main esp_app_format bootloader_support efuse mbedtls nvs_flash
+                       PRIV_REQUIRES main esp_app_format bootloader_support efuse mbedtls
                                      tee_flash_mgr tee_sec_storage)
 idf_component_get_property(mbedtls_dir mbedtls COMPONENT_DIR)
 set_source_files_properties(att_sha256.c PROPERTIES INCLUDE_DIRECTORIES
     "${mbedtls_dir}/mbedtls/tf-psa-crypto/drivers/builtin/src;${mbedtls_dir}/mbedtls/tf-psa-crypto/core")
+# Entry point into TEE startup, see att_boot.c
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_tee_flash_set_running_ree_partition")
 if(ATT_RUNTIME)
     # Entry points into TEE startup and the TEE interrupt, see att_hw.c
-    foreach(symbol esp_tee_global_interrupt_handler esp_tee_flash_set_running_ree_partition
-                   esp_tee_configure_region_protection)
+    foreach(symbol esp_tee_global_interrupt_handler esp_tee_configure_region_protection)
         target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=${symbol}")
     endforeach()
 endif()

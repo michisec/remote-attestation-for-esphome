@@ -1,6 +1,6 @@
 // Secure services for attestation. Sequence as seen by the REE:
 //   att_start(nonce) -> att_step() until ATT_STEP_DONE -> att_finish(token)
-// Without a nonce the same sequence only creates key and UEID, after that att_get_identity() works.
+// Without a nonce the same sequence only creates the key and reads the UEID, after that att_get_identity() works.
 //
 // All pointers and lengths come from the REE and are checked. Inputs are copied into the TEE first,
 // because the REE can change its memory during a call.
@@ -31,7 +31,7 @@ static struct {
   state_t state;
   bool with_token;
   bool provisioned;
-  bool booted;
+  bool reseeded;
   size_t collector;
   bool collecting;
   att_evidence_t evidence;
@@ -119,14 +119,14 @@ esp_err_t _ss_att_start(const uint8_t *nonce, size_t nonce_len) {
 }
 
 static esp_err_t provision(void) {
-  esp_err_t err = att_provision(s.evidence.ueid);
-  if (err == ESP_OK && !s.booted) {
-    err = psa_generate_random(s.evidence.bootseed, sizeof(s.evidence.bootseed)) == PSA_SUCCESS ? ESP_OK : ESP_FAIL;
-    s.booted = err == ESP_OK;
-    // From here on there is good entropy, see att_seed_step().
+  esp_err_t err = att_provision(s.evidence.ueid, s.evidence.bootseed);
+  if (err == ESP_OK && !s.reseeded) {
+    // Replaces the secret from boot. From here on there is good entropy, see att_seed_step().
     uint8_t secret[ATT_HASH_SIZE];
-    if (s.booted && psa_generate_random(secret, sizeof(secret)) == PSA_SUCCESS) {
+    err = psa_generate_random(secret, sizeof(secret)) == PSA_SUCCESS ? ESP_OK : ESP_FAIL;
+    if (err == ESP_OK) {
       att_runtime_seed(secret);
+      s.reseeded = true;
     }
   }
   s.provisioned = err == ESP_OK;
