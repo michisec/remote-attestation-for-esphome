@@ -6,6 +6,13 @@ from paths import ROOT, VERIFIER
 
 
 @pytest.mark.skipif(not VERIFIER.exists(), reason="no checkout of the verifier")
-@pytest.mark.parametrize("name", ["docs/token.cddl", "tests/attsim.py", "tests/goverifier.py"])
-def test_same_as_in_the_verifier(name):
-    assert (ROOT / name).read_text() == (VERIFIER / name).read_text()
+@pytest.mark.parametrize(
+    ("copy", "original"),
+    [
+        ("docs/token.cddl", "docs/eat-profile/token.cddl"),
+        ("tests/attsim.py", "tests/attsim.py"),
+        ("tests/goverifier.py", "tests/goverifier.py"),
+    ],
+)
+def test_same_as_in_the_verifier(copy, original):
+    assert (ROOT / copy).read_text() == (VERIFIER / original).read_text()
