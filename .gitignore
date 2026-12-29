@@ -1,6 +1,7 @@
 .esphome/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
 .venv/
 secrets.yaml
 backup.bin

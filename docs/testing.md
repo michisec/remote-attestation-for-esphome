@@ -51,8 +51,7 @@ It fits best into the firmware repository, where the TEE code and the virtual de
 
 ## To do
 
-1. Set up CI. There are no workflows yet.
-2. Several tests here build the verifier and the dashboard from a checkout next to this repository. They should use a release or a container image.
+- Several tests here build the verifier and the dashboard from a checkout of their `main` branch, also in GitHub Actions. They should use a release or a container image.
 
 ## Gaps today
 

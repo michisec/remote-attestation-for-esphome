@@ -1,0 +1,28 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>RubberDuckCrew/.github//configs/renovate/renovate-rubberduckcrew.json#v5.1.0"
+  ],
+  "reviewers": ["michisec"],
+  "packageRules": [
+    {
+      "description": "Conventional Commits instead of the emojis from the preset",
+      "matchPackageNames": ["*"],
+      "commitMessagePrefix": "build(deps):"
+    },
+    {
+      "description": "The TEE code is built for exactly one version of ESPHome and ESP-IDF, raise both together by hand",
+      "matchPackageNames": ["esphome"],
+      "enabled": false
+    },
+    {
+      "description": "3.13 as in the dev container, 3.14 for Home Assistant: raise them by hand",
+      "matchDepNames": ["python"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "commitMessagePrefix": "fix(deps):"
+  }
+}

@@ -20,10 +20,10 @@ Where new code belongs:
 
 Setup and versions are in [docs/development.md](docs/development.md#building-the-firmware).
 
-Run `pytest`. It needs a checkout of the verifier next to this repository, see [docs/development.md](docs/development.md#tests).
+Run `ruff check && ruff format --check && pytest`. `pytest` needs a checkout of the verifier next to this repository, see [docs/development.md](docs/development.md#tests).
 
 - Without built examples, `pytest` **skips** most firmware tests and still ends green. After a change to the component, first run `esphome compile` for all three examples and check that `test_build.py` and `test_runtime.py` really ran.
-- There is no CI. Nobody else notices a broken test.
+- GitHub Actions runs the same checks and builds all three examples for every pull request and every push to `main`.
 - Say which tests did not run. Only claim "tested on hardware" for a test on a real device.
 
 ## Rules

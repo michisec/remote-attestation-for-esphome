@@ -2,3 +2,4 @@
 esphome==2026.12.2
 pytest==9.0.2
 cbor2==6.3.0
+ruff==0.17.8

@@ -1,0 +1,13 @@
+line-length = 120
+target-version = "py313"
+# Copies from the verifier, see tests/test_copies.py. ESPHome puts its builds into .esphome.
+extend-exclude = ["tests/attsim.py", "tests/goverifier.py", ".esphome"]
+
+[lint]
+select = ["B", "E", "F", "I", "UP", "W"]
+ignore = ["E501"]  # the formatter takes care of the line length
+
+# Same order of imports as in ESPHome.
+[lint.isort]
+force-sort-within-sections = true
+known-first-party = ["attsim", "build_policy", "bundle_tee", "devicekit", "goverifier", "paths", "teehost", "virtualdevice"]
