@@ -1,0 +1,40 @@
+# Example for the ESP32-C6. Put a secrets.yaml with the keys used here next to it.
+esphome:
+  name: attestation-demo
+
+esp32:
+  variant: esp32c6
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+    version: 6.1.1
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+attestation:
+  signer:
+    type: tee_ecdsa
+    key_id: att_key0
+  hash: sha256
+  encryption: none
+  collectors: [app_hash, tee_hash, iram, mmu, tasks, vtables]
+  runtime:
+    interval_min: 30s
+    interval_max: 120s

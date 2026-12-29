@@ -1,0 +1,13 @@
+// Kept simple on purpose: no Compose, no features, no runArgs. That way it works with both wslc and Docker.
+{
+  "name": "Remote Attestation for ESPHome",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "root",
+  "postCreateCommand": "pip install -r requirements-dev.txt && GOBIN=/usr/local/bin go install github.com/michisec/remote-attestation-verifier/cmd/attctl@latest",
+  "forwardPorts": [8080, 8081],
+  "customizations": {
+    "vscode": {
+      "extensions": ["ESPHome.esphome-vscode", "ms-python.python", "golang.go"]
+    }
+  }
+}

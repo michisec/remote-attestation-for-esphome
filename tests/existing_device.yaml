@@ -1,0 +1,99 @@
+# Typical existing device. attestation: is just appended, nothing else was adapted.
+esphome:
+  name: existing-device
+  on_boot:
+    then:
+      - logger.log: started
+
+esp32:
+  variant: esp32c6
+  flash_size: 8MB  # with Bluetooth and web server it does not fit into 4 MB even without attestation
+
+logger:
+
+wifi:
+  ssid: a
+  password: aaaaaaaa
+  ap:
+    ssid: fallback
+captive_portal:
+
+api:
+  encryption:
+    key: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+  actions:
+    - action: beep
+      variables:
+        times: int
+      then:
+        - homeassistant.event:
+            event: esphome.beeped
+            data:
+              times: !lambda return to_string(times);
+
+ota:
+  - platform: esphome
+  - platform: web_server
+
+web_server:
+  version: 3
+http_request:
+time:
+  - platform: homeassistant
+
+esp32_ble_tracker:
+bluetooth_proxy:
+
+i2c:
+  sda: GPIO6
+  scl: GPIO7
+uart:
+  tx_pin: GPIO4
+  rx_pin: GPIO5
+  baud_rate: 9600
+
+sensor:
+  - platform: wifi_signal
+    name: Wi-Fi
+  - platform: uptime
+    name: Uptime
+  - platform: bme280_i2c
+    temperature:
+      name: Temperature
+    humidity:
+      name: Humidity
+  - platform: adc
+    pin: GPIO2
+    name: Voltage
+binary_sensor:
+  - platform: gpio
+    pin: GPIO3
+    name: Button
+switch:
+  - platform: gpio
+    pin: GPIO10
+    name: Relay
+  - platform: restart
+    name: Restart
+light:
+  - platform: esp32_rmt_led_strip
+    chipset: WS2812
+    rgb_order: GRB
+    pin: GPIO8
+    num_leds: 1
+    name: LED
+globals:
+  - id: counter
+    type: int
+    restore_value: true
+interval:
+  - interval: 10s
+    then:
+      - lambda: id(counter)++;
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+attestation:

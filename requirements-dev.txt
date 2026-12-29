@@ -1,0 +1,4 @@
+# Tests and tools. Also needed: Go 1.27 (for the verifier, see tests/paths.py) and "gem install cddl:0.12.14".
+esphome==2026.12.2
+pytest==9.0.2
+cbor2==6.3.0

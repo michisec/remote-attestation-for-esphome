@@ -1,0 +1,36 @@
+# ESPHome on the PC with the actions and events of attestation. The token comes from att_host,
+# i.e. from the real TEE code. Program and arguments are in the environment variable ATT_HOST.
+esphome:
+  name: virtual-device
+  # Copies from the device build, see virtualdevice.py. This way the test needs no network.
+  libraries:
+    - esphome/noise-c=file://${libs}/noise-c
+    - esphome/libsodium=file://${libs}/libsodium
+  includes:
+    - virtual_device.h
+
+host:
+
+logger:
+
+api:
+  port: 16053
+  encryption:
+    key: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+  actions:
+    - action: attest
+      variables:
+        nonce: string
+      then:
+        - homeassistant.event:
+            event: esphome.attestation_token
+            data:
+              nonce: !lambda return nonce;
+              token: !lambda return att_host("token:" + nonce);
+    - action: attestation_identity
+      then:
+        - homeassistant.event:
+            event: esphome.attestation_identity
+            data:
+              identity: !lambda return att_host("identity");
+              interval_max: "120"

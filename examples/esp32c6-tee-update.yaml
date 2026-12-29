@@ -1,0 +1,8 @@
+# Like esp32c6.yaml, but with a modified TEE. Only for testing the TEE update over Wi-Fi.
+packages:
+  base: !include esp32c6.yaml
+
+esp32:
+  framework:
+    sdkconfig_options:
+      CONFIG_SECURE_TEE_LOG_LEVEL_INFO: y

@@ -1,0 +1,43 @@
+# Example for the ESP32-H2. It has no Wi-Fi and is connected through Thread.
+# Put a secrets.yaml with the keys used here next to it. thread_tlv is the dataset of your Thread network.
+esphome:
+  name: attestation-demo-h2
+
+esp32:
+  variant: esp32h2
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+    version: 6.1.1
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+network:
+  enable_ipv6: true
+
+openthread:
+  tlv: !secret thread_tlv
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+attestation:
+  signer:
+    type: tee_ecdsa
+    key_id: att_key0
+  hash: sha256
+  encryption: none
+  collectors: [app_hash, tee_hash, iram, mmu, tasks, vtables]
+  runtime:
+    interval_min: 30s
+    interval_max: 120s

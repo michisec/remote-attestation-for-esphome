@@ -1,0 +1,3 @@
+# ESPHome creates this file again if it is missing.
+/.esphome/
+/secrets.yaml
