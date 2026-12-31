@@ -16,6 +16,8 @@
   <img src="https://raw.githubusercontent.com/michisec/remote-attestation-dashboard/main/docs/images/dashboard-light.png" alt="The dashboard with four devices. One is not trusted because its firmware is unknown." width="800">
 </picture>
 
+The [dashboard](https://github.com/michisec/remote-attestation-dashboard), one of the [four parts](#the-four-parts)
+
 </div>
 
 A protected area of the chip (ESP-TEE) measures the firmware, checks the running system at random intervals and signs the result. The verifier, a small server in your home network, checks the signature and compares the firmware with the versions you approved. You see the outcome in the dashboard and in Home Assistant.
@@ -42,10 +44,13 @@ A protected area of the chip (ESP-TEE) measures the firmware, checks the running
 
 ## What you need
 
-- An **ESP32-C6**, **ESP32-C5** or **ESP32-H2** with at least 4 MB flash. C5 and H2 have not been tested on real hardware yet. The H2 has no Wi-Fi and needs a Thread network.
+- An **ESP32-C6**, **ESP32-C5** or **ESP32-H2** with at least 4 MB flash. The H2 has no Wi-Fi and needs a Thread network.
 - **ESPHome 2026.12** and a USB cable for the first installation
 - A computer that is always on, with **Docker**, or Home Assistant OS
 - For the display: **Home Assistant 2026.10** or later
+
+> [!NOTE]
+> **EXPERIMENTAL:** ESP32-C5 and ESP32-H2. Feel free to try them and [share your feedback](https://github.com/michisec/remote-attestation-for-esphome/issues).
 
 ## Get started
 
