@@ -1,47 +1,59 @@
+<div align="center">
+
+<img src="docs/icon.svg" alt="" width="80">
+
 # Remote Attestation for ESPHome
 
-**Is my ESPHome device really running the software I installed?** This project answers that and shows the result in Home Assistant.
+**Is my ESPHome device really running the software I installed?**
 
-A protected area of the chip (ESP-TEE) measures the firmware, checks the running system at random intervals and signs the result. A small server in your home network, the verifier, checks the signature and compares it with the firmware you approved.
+[![Release](https://img.shields.io/github/v/release/michisec/remote-attestation-for-esphome?include_prereleases&label=release)](https://github.com/michisec/remote-attestation-for-esphome/releases)
+[![Test](https://img.shields.io/github/actions/workflow/status/michisec/remote-attestation-for-esphome/test.yml?branch=main&label=test)](https://github.com/michisec/remote-attestation-for-esphome/actions/workflows/test.yml)
+[![Chips](https://img.shields.io/badge/chips-ESP32--C5%20%7C%20C6%20%7C%20H2-E7352C?logo=espressif&logoColor=white)](#what-you-need)
+[![License](https://img.shields.io/github/license/michisec/remote-attestation-for-esphome)](LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/michisec/remote-attestation-dashboard/main/docs/images/dashboard-dark.png">
+  <img src="https://raw.githubusercontent.com/michisec/remote-attestation-dashboard/main/docs/images/dashboard-light.png" alt="The dashboard with four devices. One is not trusted because its firmware is unknown." width="800">
+</picture>
+
+</div>
+
+A protected area of the chip (ESP-TEE) measures the firmware, checks the running system at random intervals and signs the result. The verifier, a small server in your home network, checks the signature and compares the firmware with the versions you approved. You see the outcome in the dashboard and in Home Assistant.
 
 > [!WARNING]
 > **Prototype.** Try it on a device you can spare. It does not protect against a targeted attacker yet, see [Limits](#limits).
 
-The project has four parts:
+## Features
+
+- **Firmware:** detects software on the device that you did not approve
+- **Runtime checks:** detect changes to program code, memory mapping, tasks and ESPHome objects while the device is running
+- **Updates:** over the air as usual, USB is only needed for the first installation
+- **Home Assistant:** shows the result on the existing ESPHome device and checks it every 15 minutes
+- **Local:** all results stay in your home network, without a cloud
+
+## The four parts
 
 | Repository | Content |
 |---|---|
 | **remote-attestation-for-esphome** (this one) | ESPHome component with the code for the protected area |
-| [remote-attestation-verifier](https://github.com/michisec/remote-attestation-verifier) | verifier, and `attctl` for the terminal |
-| [remote-attestation-dashboard](https://github.com/michisec/remote-attestation-dashboard) | web page that shows and manages devices, and the Home Assistant app |
-| [remote-attestation-homeassistant](https://github.com/michisec/remote-attestation-homeassistant) | integration for Home Assistant |
-
-This is an independent community project, not affiliated with or endorsed by ESPHome or the Open Home Foundation.
+| [remote-attestation-verifier](https://github.com/michisec/remote-attestation-verifier) | Verifier, and `attctl` for the terminal |
+| [remote-attestation-dashboard](https://github.com/michisec/remote-attestation-dashboard) | Web page that shows and manages devices, and the Home Assistant app |
+| [remote-attestation-homeassistant](https://github.com/michisec/remote-attestation-homeassistant) | Integration for Home Assistant |
 
 ## What you need
 
 - An **ESP32-C6**, **ESP32-C5** or **ESP32-H2** with at least 4 MB flash. C5 and H2 have not been tested on real hardware yet. The H2 has no Wi-Fi and needs a Thread network.
 - **ESPHome 2026.12** and a USB cable for the first installation
-- A computer that is always on, with **Docker**
+- A computer that is always on, with **Docker**, or Home Assistant OS
 - For the display: **Home Assistant 2026.10** or later
 
-## Getting started
+## Get started
 
 ### 1. Start the verifier and the dashboard
 
-```bash
-git clone https://github.com/michisec/remote-attestation-dashboard && cd remote-attestation-dashboard
-```
+Follow [Get started](https://github.com/michisec/remote-attestation-dashboard#get-started) of the dashboard. One `compose.yaml` starts both, and one command shows the admin token you need in step 4.
 
-```bash
-echo "ATT_ADMIN_TOKEN=$(openssl rand -hex 24)" > verifier.env
-```
-
-```bash
-docker compose up -d --build
-```
-
-The dashboard is now at `http://localhost:8081`. On Windows without Docker, use [these commands](https://github.com/michisec/remote-attestation-dashboard/blob/main/docs/windows.md).
+The dashboard is then at `http://localhost:8081`. On Home Assistant OS, you can install the [Home Assistant app](https://github.com/michisec/remote-attestation-dashboard#home-assistant-app) instead.
 
 ### 2. Extend your YAML
 
@@ -62,7 +74,7 @@ Your device also needs an `api:` with an encryption key. ESPHome adds one to eve
 > [!IMPORTANT]
 > This erases everything on the device, including saved settings.
 
-Connect the device and run both commands. They find the USB port themselves or ask for it:
+Connect the device and run both commands. `my-device.yaml` stands for the YAML of your device. The commands find the USB port themselves or ask for it:
 
 ```bash
 esptool erase-flash
@@ -74,7 +86,7 @@ esphome run my-device.yaml
 
 ### 4. Add the device
 
-Open the dashboard and click **Add device**. Sign in with the token from the file `verifier.env`, then enter:
+Open the dashboard and click **Add device**. Sign in with the admin token from step 1, then enter:
 
 | Field | Where to find it |
 |---|---|
@@ -113,7 +125,7 @@ Your device now has the entities **Trusted**, **Attestation**, **Last check** an
 
 If you forget step 2, the device counts as untrusted until you add the file. Do not build again between steps 2 and 3, otherwise the file no longer matches.
 
-[attctl](https://github.com/michisec/remote-attestation-verifier/blob/main/docs/attctl.md) does all of this with one command: `attctl deploy my-device.yaml`.
+[attctl](https://github.com/michisec/remote-attestation-verifier#attctl) does all of this with one command: `attctl deploy my-device.yaml`.
 
 ## If something does not work
 
@@ -141,11 +153,11 @@ The [threat model](docs/threat-model.md) lists what is detected and what is not.
 |---|---|
 | [Configuration](docs/configuration.md) | all options, runtime checks, memory usage |
 | [Dashboard](https://github.com/michisec/remote-attestation-dashboard), [Home Assistant](https://github.com/michisec/remote-attestation-homeassistant) | settings, Home Assistant app, entities |
-| [attctl](https://github.com/michisec/remote-attestation-verifier/blob/main/docs/attctl.md) | everything in the terminal |
+| [attctl](https://github.com/michisec/remote-attestation-verifier#attctl) | adding, updating and checking devices in the terminal |
 | [Threat model](docs/threat-model.md), [Hardening](docs/hardening.md) | what is detected, how to lock the chip |
 | [Development](docs/development.md), [Hardware test](docs/hardware-test.md), [Windows](docs/windows.md) | status, building, testing |
 | [Findings](docs/findings.md), [Signers](docs/signer-decision.md), [Token format](docs/eat-profile.md) | background |
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](LICENSE). This is an independent community project, not affiliated with or endorsed by ESPHome or the Open Home Foundation.
