@@ -27,7 +27,7 @@ A protected area of the chip (ESP-TEE) measures the firmware, checks the running
 
 - **Firmware:** detects software on the device that you did not approve
 - **Runtime checks:** detect changes to program code, memory mapping, tasks and ESPHome objects while the device is running
-- **Updates:** over the air as usual, USB is only needed for the first installation
+- **Updates:** over the air as usual. USB is only needed for the first installation, and for rare updates that change the memory layout or the interface between app and TEE
 - **Home Assistant:** shows the result on the existing ESPHome device and checks it every 15 minutes
 - **Local:** all results stay in your home network, without a cloud
 
