@@ -1,5 +1,14 @@
 # Threat model
 
+## The most important limits
+
+- The signing key is encrypted with a publicly known key. Whoever can read the flash of the device can forge results.
+- A compromised app can probably reach the flash area of the TEE, because ESP-IDF 6.1.1 checks flash commands incompletely.
+- Attacks that only change data or reuse existing code are not detected.
+- Results and the admin token cross the network without encryption. Only use it in your home network.
+
+The details are in [What is fundamentally not detected](#what-is-fundamentally-not-detected) and [Known gaps](#known-gaps).
+
 ## Roles
 
 The names follow the RATS architecture (RFC 9334):
